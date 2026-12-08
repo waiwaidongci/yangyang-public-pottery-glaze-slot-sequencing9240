@@ -1,0 +1,97 @@
+@base = http://127.0.0.1:19810
+
+# 准备演示数据（容器内）：
+#   docker compose exec api python3 -m service --db /data/conflict.sqlite3 \
+#       demo --scenario fixtures/conflict.json
+# 或本机：
+#   python3 -m service --db state/conflict.sqlite3 demo --scenario fixtures/conflict.json
+#   python3 -m service --db state/conflict.sqlite3 serve --port 19810
+#
+# 场景结束时已存在案件 cc-C19-001；下面的首次调用对同一冲突是重试，
+# 响应 result.retry=true。换一个全新数据库并只准备到第 11 步后调用，
+# 首次返回 retry=false。
+
+### 健康检查
+GET {{base}}/health
+
+### 动作发现（应包含 review-completion-conflict）
+GET {{base}}/v1/actions
+
+### 1. 发起完工冲突复核（已批交接 handoff-C19，晚到窑前回执事件 3）
+# Expected HTTP 200：verdict=reschedule_required, pickup_as_usual=false,
+# adopted_event=1（现场签认 field-signoff-C19），
+# reschedule.earliest_collect=1796683360（bench-B+rack-West，06:42:40）。
+POST {{base}}/v1/actions/review-completion-conflict
+Content-Type: application/json
+
+{
+  "conflict_id": "cc-C19-001",
+  "handoff": "handoff-C19",
+  "actor": "ops-zhou",
+  "at": 1796682000,
+  "receipt_event": 3,
+  "note": "窑前回执晚到，与现场补录时刻不一致，发起完工冲突复核"
+}
+
+### 2. 同一冲突重试：返回同一处置，result.retry=true，不新增案件
+POST {{base}}/v1/actions/review-completion-conflict
+Content-Type: application/json
+
+{
+  "conflict_id": "cc-C19-001",
+  "handoff": "handoff-C19",
+  "actor": "ops-zhou",
+  "at": 1796682005,
+  "receipt_event": 3
+}
+
+### 3. 不传 conflict_id、改传 receipt_fact_id，仍命中同一冲突三元组
+POST {{base}}/v1/actions/review-completion-conflict
+Content-Type: application/json
+
+{
+  "handoff": "handoff-C19",
+  "actor": "ops-zhou",
+  "at": 1796682010,
+  "receipt_fact_id": "kiln-receipt-C19"
+}
+
+### 4. 按案件号回看完整复核（含两份记录与最早改期候选）
+POST {{base}}/v1/actions/inspect-completion-conflict
+Content-Type: application/json
+
+{
+  "conflict_id": "cc-C19-001"
+}
+
+### 5. 按交接回看
+POST {{base}}/v1/actions/inspect-completion-conflict
+Content-Type: application/json
+
+{
+  "handoff": "handoff-C19"
+}
+
+### 6. 列出所有改期裁决
+POST {{base}}/v1/actions/list-completion-conflicts
+Content-Type: application/json
+
+{
+  "verdict": "reschedule_required",
+  "limit": 20
+}
+
+### 7. 只看另一只陶坯的交接：没有任何冲突案件，其 approved 交接不受影响
+POST {{base}}/v1/actions/list-completion-conflicts
+Content-Type: application/json
+
+{
+  "handoff": "handoff-E07"
+}
+
+POST {{base}}/v1/actions/inspect-handoff
+Content-Type: application/json
+
+{
+  "handoff": "handoff-E07"
+}

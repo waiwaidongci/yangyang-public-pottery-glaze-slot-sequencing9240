@@ -13,9 +13,12 @@ python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
 python3 -m service --db state/live.sqlite3 serve
+python3 -m service --db state/conflict.sqlite3 demo --scenario fixtures/conflict.json
 ```
 
 使用 Python 3.11.2。已有 pytest 的环境也可以运行 `pytest -q`。`demo` 读取 `fixtures/demo.json` 并校验每一步的响应。首次演示使用新的 SQLite 路径，下一次完整演示可换一个路径。每个业务动作都是 CLI 子命令，可用 `--input` 接收 JSON 文件或标准输入。`snapshot` 如遇同名目标会返回结构化冲突，`inspect-snapshot --sha256` 可核对预期摘要。
+
+`fixtures/conflict.json` 复演完工冲突复核：现场签认已批准取件后晚到窑前回执给出另一完工时刻，`review-completion-conflict` 返回采用记录、取件是否照常与必须改期时的最早取件；同一冲突重试只处置一次，另一只陶坯不受牵连。操作细节见[完工冲突复核](docs/CONFLICT-REVIEW.md)。
 
 ## 容器运行
 
@@ -46,10 +49,11 @@ service/             业务服务包
     handoffs.py        Turn one live recommendation into a reviewed handoff, booking its claim atomically.
     operations.py      Track source-independent live facts, including timestamped corrections and removals.
     planning.py        Save recommendations along with the evidence and usage claims each proposes.
+    conflicts.py       Completion-conflict review from an approved handoff: dual records, verdict and earliest reschedule.
     pottery_turnover.py Sequence a glazing bench slot and a verified rack collection handoff.
     workflow.py        Bind the online feed, facts, planning and review operations.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
+fixtures/            演示步骤及可复用业务示例输入（demo.json 主流程，conflict.json 完工冲突复核）
 docs/                API、运维与业务操作步骤
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建
@@ -63,4 +67,5 @@ Makefile             test、demo 和 run 快捷命令
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
+- [完工冲突复核](docs/CONFLICT-REVIEW.md)与[冲突复核 HTTP 样例](examples/conflict-review.http)
 - [备份与恢复](docs/OPERATIONS.md)

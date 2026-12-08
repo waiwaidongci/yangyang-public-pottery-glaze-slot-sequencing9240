@@ -1,0 +1,316 @@
+[
+  {
+    "action": "stage-glaze-room-calendar",
+    "data": {
+      "feed": "conflict-feed",
+      "rows": [
+        {
+          "id": "bench-A",
+          "kind": "bench",
+          "room": "south",
+          "finishes": ["matte"],
+          "max_dimension": 60,
+          "start_at": 1796680620,
+          "end_at": 1796681800,
+          "buffer": 60,
+          "priority": 6
+        },
+        {
+          "id": "rack-East",
+          "kind": "rack",
+          "room": "south",
+          "finishes": ["matte"],
+          "max_dimension": 60,
+          "start_at": 1796681000,
+          "end_at": 1796683000,
+          "buffer": 60,
+          "priority": 6
+        },
+        {
+          "id": "bench-B",
+          "kind": "bench",
+          "room": "south",
+          "finishes": ["matte"],
+          "max_dimension": 60,
+          "start_at": 1796682400,
+          "end_at": 1796684600,
+          "buffer": 60,
+          "priority": 5
+        },
+        {
+          "id": "rack-West",
+          "kind": "rack",
+          "room": "south",
+          "finishes": ["matte"],
+          "max_dimension": 60,
+          "start_at": 1796683000,
+          "end_at": 1796685000,
+          "buffer": 60,
+          "priority": 5
+        },
+        {
+          "id": "bench-N1",
+          "kind": "bench",
+          "room": "north",
+          "finishes": ["matte"],
+          "max_dimension": 60,
+          "start_at": 1796682000,
+          "end_at": 1796683600,
+          "buffer": 60,
+          "priority": 6
+        },
+        {
+          "id": "rack-N1",
+          "kind": "rack",
+          "room": "north",
+          "finishes": ["matte"],
+          "max_dimension": 60,
+          "start_at": 1796682600,
+          "end_at": 1796684200,
+          "buffer": 60,
+          "priority": 6
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 6
+    }
+  },
+  {
+    "action": "publish-glaze-room-calendar",
+    "data": {
+      "feed": "conflict-feed",
+      "expected_version": 0,
+      "reason": "完工冲突复核演示目录"
+    },
+    "expect": {
+      "version": 1
+    }
+  },
+  {
+    "action": "record-clay-piece-progress",
+    "data": {
+      "fact_id": "field-signoff-C19",
+      "subject": "bowl-C19",
+      "recorded_at": 1796679988,
+      "effective_at": 1796679988,
+      "state": {
+        "kind": "piece",
+        "status": "ready",
+        "ready_at": 1796676400
+      },
+      "expected_event": 0
+    },
+    "expect": {
+      "event": 1
+    }
+  },
+  {
+    "action": "recommend-glaze-turnover",
+    "data": {
+      "plan_id": "plan-C19",
+      "known_at": 1796680000,
+      "start_at": 1796680600,
+      "end_at": 1796685200,
+      "piece": "bowl-C19",
+      "room": "south",
+      "finish": "matte",
+      "ware_cm": 25,
+      "bench_seconds": 230,
+      "dry_minimum": 360,
+      "dry_maximum": 660
+    },
+    "expect": {
+      "status": "recommendations",
+      "version": 1
+    }
+  },
+  {
+    "action": "open-glaze-turnover",
+    "data": {
+      "plan_id": "plan-C19",
+      "option_id": "bench-A+rack-East",
+      "handoff": "handoff-C19",
+      "actor": "op-lin",
+      "at": 1796680008
+    },
+    "expect": {
+      "state": "review",
+      "sequence": 1
+    }
+  },
+  {
+    "action": "review-glaze-turnover",
+    "data": {
+      "handoff": "handoff-C19",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1796680052,
+      "note": "按现场签认完工时刻批准取件交接"
+    },
+    "expect": {
+      "state": "approved",
+      "sequence": 2
+    }
+  },
+  {
+    "action": "record-clay-piece-progress",
+    "data": {
+      "fact_id": "field-signoff-E07",
+      "subject": "bowl-E07",
+      "recorded_at": 1796679990,
+      "effective_at": 1796679990,
+      "state": {
+        "kind": "piece",
+        "status": "ready",
+        "ready_at": 1796676500
+      },
+      "expected_event": 0
+    },
+    "expect": {
+      "event": 2
+    }
+  },
+  {
+    "action": "recommend-glaze-turnover",
+    "data": {
+      "plan_id": "plan-E07",
+      "known_at": 1796681900,
+      "start_at": 1796682000,
+      "end_at": 1796685000,
+      "piece": "bowl-E07",
+      "room": "north",
+      "finish": "matte",
+      "ware_cm": 25,
+      "bench_seconds": 230,
+      "dry_minimum": 360,
+      "dry_maximum": 660
+    },
+    "expect": {
+      "status": "recommendations"
+    }
+  },
+  {
+    "action": "open-glaze-turnover",
+    "data": {
+      "plan_id": "plan-E07",
+      "option_id": "bench-N1+rack-N1",
+      "handoff": "handoff-E07",
+      "actor": "op-lin",
+      "at": 1796681950
+    },
+    "expect": {
+      "state": "review"
+    }
+  },
+  {
+    "action": "review-glaze-turnover",
+    "data": {
+      "handoff": "handoff-E07",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1796681990,
+      "note": "另一只陶坯独立排程并批准"
+    },
+    "expect": {
+      "state": "approved",
+      "sequence": 2
+    }
+  },
+  {
+    "action": "record-clay-piece-progress",
+    "data": {
+      "fact_id": "kiln-receipt-C19",
+      "subject": "bowl-C19",
+      "recorded_at": 1796681700,
+      "effective_at": 1796681700,
+      "state": {
+        "kind": "piece",
+        "status": "ready",
+        "ready_at": 1796681600
+      },
+      "expected_event": 1
+    },
+    "expect": {
+      "event": 3
+    }
+  },
+  {
+    "action": "review-completion-conflict",
+    "data": {
+      "conflict_id": "cc-C19-001",
+      "handoff": "handoff-C19",
+      "actor": "ops-zhou",
+      "at": 1796682000,
+      "receipt_event": 3,
+      "note": "窑前回执晚到，与现场补录时刻不一致，发起完工冲突复核"
+    },
+    "expect": {
+      "conflict_id": "cc-C19-001",
+      "state": "resolved",
+      "verdict": "reschedule_required",
+      "pickup_as_usual": false,
+      "adopted_event": 1,
+      "handoff": "handoff-C19",
+      "piece": "bowl-C19",
+      "retry": false
+    }
+  },
+  {
+    "action": "review-completion-conflict",
+    "data": {
+      "conflict_id": "cc-C19-001",
+      "handoff": "handoff-C19",
+      "actor": "ops-zhou",
+      "at": 1796682005,
+      "receipt_event": 3,
+      "note": "重复点击复核，应返回同一处置"
+    },
+    "expect": {
+      "conflict_id": "cc-C19-001",
+      "verdict": "reschedule_required",
+      "pickup_as_usual": false,
+      "retry": true
+    }
+  },
+  {
+    "action": "inspect-completion-conflict",
+    "data": {
+      "conflict_id": "cc-C19-001"
+    },
+    "expect": {
+      "conflict_id": "cc-C19-001",
+      "verdict": "reschedule_required",
+      "pickup_as_usual": false,
+      "adopted_event": 1
+    }
+  },
+  {
+    "action": "inspect-handoff",
+    "data": {
+      "handoff": "handoff-E07"
+    },
+    "expect": {
+      "id": "handoff-E07",
+      "state": "approved",
+      "sequence": 2
+    }
+  },
+  {
+    "action": "list-completion-conflicts",
+    "data": {},
+    "expect": {}
+  },
+  {
+    "action": "fact-history",
+    "data": {
+      "subject": "bowl-C19",
+      "limit": 20
+    },
+    "expect": {
+      "subject": "bowl-C19"
+    }
+  }
+]

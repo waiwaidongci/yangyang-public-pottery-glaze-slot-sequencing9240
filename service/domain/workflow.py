@@ -1,5 +1,5 @@
 """Bind the online feed, facts, planning and review operations."""
-from . import feeds, handoffs, operations, planning
+from . import conflicts, feeds, handoffs, operations, planning
 from . import pottery_turnover as rules
 
 
@@ -8,6 +8,7 @@ def configure(db):
     operations.configure(db)
     planning.configure(db)
     handoffs.configure(db)
+    conflicts.configure(db)
 
 
 def stage(db, data):
@@ -43,6 +44,13 @@ ACTIONS = {
     "inspect-handoff": handoffs.detail,
     "list-pending-handoffs": handoffs.inbox,
     "inspect-claimed-slots": handoffs.conflicts,
+    "review-completion-conflict": conflicts.review,
+    "open-completion-conflict": conflicts.review,
+    "start-completion-conflict-review": conflicts.review,
+    "resolve-completion-conflict": conflicts.resolve,
+    "check-completion-conflict": conflicts.check,
+    "inspect-completion-conflict": conflicts.inspect,
+    "list-completion-conflicts": conflicts.list_cases,
     "feed-publications": feeds.history,
     "fact-history": operations.timeline,
     "facts-at": operations.by_subject,

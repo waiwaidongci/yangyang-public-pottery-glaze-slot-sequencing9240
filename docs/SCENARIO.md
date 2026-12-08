@@ -18,3 +18,13 @@
 | 12 | `open-glaze-turnover` | `state` |
 | 13 | `review-glaze-turnover` | `state`、`sequence` |
 | 14 | `review-glaze-turnover` | `state`、`sequence` |
+
+## 完工冲突复核演示
+
+`fixtures/conflict.json` 是另一份 17 步端到端脚本，复演窑前回执与现场补录完工时刻不一致、取件已按现场时刻批准后的冲突复核：
+
+```sh
+python3 -m service --db state/conflict.sqlite3 demo --scenario fixtures/conflict.json
+```
+
+关键核对：第 12 步 `review-completion-conflict` 返回 `verdict=reschedule_required`、`pickup_as_usual=false`、`adopted_event=1`（现场签认）、`reschedule.earliest_collect=1796683360`；第 13 步重试返回 `retry=true` 且不新增案件；第 15 步另一只陶坯 `handoff-E07` 仍为 `approved`。字段含义与手工调用见[完工冲突复核操作说明](CONFLICT-REVIEW.md)。
